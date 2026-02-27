@@ -6,22 +6,39 @@
     <style>
         body { background: #000; color: #f00; font-family: 'Courier New', monospace; margin: 0; overflow: hidden; cursor: none; }
         #meltdown { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .glitch-bg { animation: flash 0.05s infinite; }
+        
+        /* Flash agressif */
+        .glitch-bg { animation: flash 0.04s infinite; }
         @keyframes flash { 0% { background: #000; } 50% { background: #f00; color: #000; } 100% { background: #000; } }
-        .warning-box { border: 10px solid white; padding: 30px; background: black; z-index: 100; text-align: center; }
-        #timer { font-size: 5em; font-weight: bold; color: white; }
+        
+        .warning-box { border: 10px solid white; padding: 30px; background: black; z-index: 100; text-align: center; box-shadow: 0 0 50px red; }
+        #timer { font-size: 6em; font-weight: bold; color: white; }
+
+        /* Fausse alerte qui ne quitte pas le plein écran */
+        #fake-alert {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 400px; background: #eee; color: black; border: 2px solid #333;
+            padding: 20px; font-family: sans-serif; text-align: center; z-index: 99999;
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.5);
+        }
     </style>
 </head>
 <body onclick="engageDestruction()">
 
     <div id="meltdown">
         <div class="warning-box" id="box">
-            <h1 style="font-size: 3em;">⚠️ SURCHAUFFE PROCESSEUR ⚠️</h1>
-            <p>TEMPÉRATURE : 105°C (CRITIQUE)</p>
-            <p>ARRÊT D'URGENCE DU SYSTÈME DANS :</p>
+            <h1 style="font-size: 3em;">⚠️ SURCHAUFFE DÉTECTÉE ⚠️</h1>
+            <p>ALERTE : VOS FICHIERS SONT EN TRAIN DE FONDRE</p>
             <div id="timer">10</div>
-            <p style="color: yellow;">Veuillez ne pas débrancher l'alimentation.</p>
+            <p style="color: yellow; font-weight: bold;">RANÇON REQUISE : 500 €</p>
+            <p id="file-path" style="font-size: 0.8em; color: #666;"></p>
         </div>
+    </div>
+
+    <div id="fake-alert">
+        <p><b>Erreur Système :</b> Tentative de sortie détectée.</p>
+        <p>Le cryptage de vos données a été accéléré.</p>
+        <button onclick="closeFakeAlert()" style="padding: 10px 20px; cursor: pointer;">OK</button>
     </div>
 
     <script>
@@ -29,14 +46,14 @@
         let isLocked = false;
 
         function engageDestruction() {
-            // 1. RENFORCEMENT PLEIN ÉCRAN (S'active à chaque clic)
+            // FORCE LE PLEIN ÉCRAN
             const doc = document.documentElement;
             if (doc.requestFullscreen) doc.requestFullscreen();
             
             if(isLocked) return;
             isLocked = true;
 
-            // 2. AUDIO : Bruit de sirène de catastrophe nucléaire
+            // SON STRIDENT (Sirène)
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             const o = ctx.createOscillator();
             const g = ctx.createGain();
@@ -44,52 +61,58 @@
             o.frequency.setValueAtTime(100, ctx.currentTime);
             o.connect(g); g.connect(ctx.destination);
             o.start();
-            
-            // Le son devient de plus en plus aigu (stressant)
-            setInterval(() => {
-                o.frequency.exponentialRampToValueAtTime(Math.random() * 2000 + 500, ctx.currentTime + 0.1);
-            }, 100);
+            setInterval(() => { o.frequency.exponentialRampToValueAtTime(Math.random() * 2500 + 400, ctx.currentTime + 0.1); }, 80);
 
-            // 3. EFFET VISUEL : Flash rouge violent
+            // VISUEL
             document.body.classList.add('glitch-bg');
 
-            // 4. COMPTE À REBOURS VERS L'EXTINCTION (SIMULÉE)
+            // COMPTE À REBOURS ET SUPPRESSION FICTIVE
+            const files = ["Photos/Vacances.jpg", "Documents/Banque.pdf", "Desktop/Mots_de_passe.txt", "System32/boot.ini"];
             const countdown = setInterval(() => {
                 counter--;
                 document.getElementById('timer').innerText = counter;
-                if(navigator.vibrate) navigator.vibrate(500);
+                document.getElementById('file-path').innerText = "Deleting: " + files[counter % files.length];
+                
+                if(navigator.vibrate) navigator.vibrate([200, 100, 200]);
 
                 if (counter <= 0) {
                     clearInterval(countdown);
-                    fakeShutdown();
+                    finalLock();
                 }
             }, 1000);
         }
 
-        function fakeShutdown() {
-            // Simule l'extinction en rendant l'écran totalement noir et silencieux
-            document.body.innerHTML = "";
+        function finalLock() {
+            // Écran noir final - simule l'extinction
+            document.getElementById('meltdown').innerHTML = "<h1 style='color:white; font-size:0.8em;'>No bootable device found. Press F1 to retry...</h1>";
+            document.body.classList.remove('glitch-bg');
             document.body.style.background = "black";
-            document.body.style.cursor = "none";
             
-            // Bloque le navigateur avec des alertes infinies (Effet "PC cassé")
+            // On affiche la fausse alerte après l'"extinction"
             setTimeout(() => {
-                while(true) {
-                    alert("ERREUR MATÉRIELLE : CARTE MÈRE DÉTRUITE. REDÉMARRAGE IMPOSSIBLE.");
-                }
+                document.getElementById('fake-alert').style.display = 'block';
             }, 1000);
         }
 
-        // Empêche le clic droit pour ne pas sortir du mode
-        document.addEventListener('contextmenu', e => e.preventDefault());
-        
-        // Relance le plein écran s'il essaie de sortir
+        function closeFakeAlert() {
+            // Si on clique sur OK dans la fausse alerte, elle se réaffiche 0.1s après (boucle infinie)
+            document.getElementById('fake-alert').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('fake-alert').style.display = 'block';
+            }, 100);
+        }
+
+        // BLOQUER LA SORTIE DU PLEIN ÉCRAN
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement) {
-                alert("TENTATIVE D'INTERRUPTION DÉTECTÉE. ACCÉLÉRATION DU FORMATAGE.");
+                // Si l'utilisateur force la sortie, on le remet immédiatement
                 document.documentElement.requestFullscreen();
+                document.getElementById('fake-alert').style.display = 'block';
             }
         });
+
+        // Bloquer le clic droit
+        document.addEventListener('contextmenu', e => e.preventDefault());
     </script>
 </body>
 </html>
