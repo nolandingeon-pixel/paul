@@ -2,84 +2,94 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>⚠️ ALERTE SYSTÈME CRITIQUE ⚠️</title>
+    <title>CRITICAL SYSTEM ERROR</title>
     <style>
-        body { background: #600; color: white; font-family: sans-serif; text-align: center; margin: 0; overflow: hidden; cursor: none; }
-        #overlay { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-        .blink { animation: blinker 0.2s linear infinite; }
-        @keyframes blinker { 50% { opacity: 0; } }
-        h1 { font-size: 5vw; text-shadow: 4px 4px black; }
-        .warning { background: white; color: red; padding: 10px; font-weight: bold; border-radius: 10px; }
+        body { background: #000; color: #f00; font-family: 'Courier New', monospace; margin: 0; overflow: hidden; cursor: none; }
+        #meltdown { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .glitch-bg { animation: flash 0.05s infinite; }
+        @keyframes flash { 0% { background: #000; } 50% { background: #f00; color: #000; } 100% { background: #000; } }
+        .warning-box { border: 10px solid white; padding: 30px; background: black; z-index: 100; text-align: center; }
+        #timer { font-size: 5em; font-weight: bold; color: white; }
     </style>
 </head>
-<body onclick="lockAndScream()">
+<body onclick="engageDestruction()">
 
-    <div id="overlay">
-        <h1 class="blink">☢️ INTRUSION DÉTECTÉE ☢️</h1>
-        <div class="warning">TOUTES VOS DONNÉES SONT EN COURS DE CHIFFRAGE</div>
-        <p style="font-size: 1.5em;">Tentative de formatage du disque : <b>C:/WINDOWS/SYSTEM32</b></p>
-        <div id="status" style="font-family: monospace; background: black; padding: 20px; width: 80%; text-align: left;">
-            > Initialisation de l'exploit... OK<br>
-            > Accès root... OK<br>
-            > Suppression des sauvegardes Cloud... EN COURS
+    <div id="meltdown">
+        <div class="warning-box" id="box">
+            <h1 style="font-size: 3em;">⚠️ SURCHAUFFE PROCESSEUR ⚠️</h1>
+            <p>TEMPÉRATURE : 105°C (CRITIQUE)</p>
+            <p>ARRÊT D'URGENCE DU SYSTÈME DANS :</p>
+            <div id="timer">10</div>
+            <p style="color: yellow;">Veuillez ne pas débrancher l'alimentation.</p>
         </div>
-        <h2>NE PAS ÉTEINDRE L'APPAREIL</h2>
     </div>
 
     <script>
-        let isActive = false;
+        let counter = 10;
+        let isLocked = false;
 
-        function lockAndScream() {
-            // 1. Forcer le plein écran à chaque clic
+        function engageDestruction() {
+            // 1. RENFORCEMENT PLEIN ÉCRAN (S'active à chaque clic)
             const doc = document.documentElement;
             if (doc.requestFullscreen) doc.requestFullscreen();
             
-            if(isActive) return;
-            isActive = true;
+            if(isLocked) return;
+            isLocked = true;
 
-            // 2. ALARMES STRIDENTES (Fréquences croisées)
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            // 2. AUDIO : Bruit de sirène de catastrophe nucléaire
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(100, ctx.currentTime);
+            o.connect(g); g.connect(ctx.destination);
+            o.start();
             
-            function createAlarm(freq, type) {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                
-                // Effet de sirène qui monte et descend
-                setInterval(() => {
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.5);
-                    osc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 1);
-                }, 1000);
-            }
+            // Le son devient de plus en plus aigu (stressant)
+            setInterval(() => {
+                o.frequency.exponentialRampToValueAtTime(Math.random() * 2000 + 500, ctx.currentTime + 0.1);
+            }, 100);
 
-            createAlarm(800, 'sawtooth'); // Alarme 1 (agressive)
-            createAlarm(1200, 'sine');    // Alarme 2 (perçante)
+            // 3. EFFET VISUEL : Flash rouge violent
+            document.body.classList.add('glitch-bg');
 
-            // 3. Vibration "Surchauffe"
-            if(navigator.vibrate) {
-                setInterval(() => { navigator.vibrate([500, 100, 500]); }, 600);
-            }
+            // 4. COMPTE À REBOURS VERS L'EXTINCTION (SIMULÉE)
+            const countdown = setInterval(() => {
+                counter--;
+                document.getElementById('timer').innerText = counter;
+                if(navigator.vibrate) navigator.vibrate(500);
 
-            // 4. Empêcher de quitter (Alerte de sortie)
-            window.onbeforeunload = function() {
-                return "Le formatage de votre disque dur sera irréversible si vous quittez !";
-            };
-
-            // 5. BLOCAGE FINAL (Alertes en boucle)
-            // On attend 5 secondes pour laisser la panique monter avant de bloquer le navigateur
-            setTimeout(() => {
-                while(true) {
-                    alert("⚠️ ALERTE : VOTRE SYSTÈME EST CORROMPU. CONTACTEZ LE SUPPORT EDIA AU 06 34 48 42 96 ⚠️");
+                if (counter <= 0) {
+                    clearInterval(countdown);
+                    fakeShutdown();
                 }
-            }, 5000);
+            }, 1000);
         }
 
-        // Bloquer le clic droit
-        document.addEventListener('contextmenu', event => event.preventDefault());
+        function fakeShutdown() {
+            // Simule l'extinction en rendant l'écran totalement noir et silencieux
+            document.body.innerHTML = "";
+            document.body.style.background = "black";
+            document.body.style.cursor = "none";
+            
+            // Bloque le navigateur avec des alertes infinies (Effet "PC cassé")
+            setTimeout(() => {
+                while(true) {
+                    alert("ERREUR MATÉRIELLE : CARTE MÈRE DÉTRUITE. REDÉMARRAGE IMPOSSIBLE.");
+                }
+            }, 1000);
+        }
+
+        // Empêche le clic droit pour ne pas sortir du mode
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Relance le plein écran s'il essaie de sortir
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                alert("TENTATIVE D'INTERRUPTION DÉTECTÉE. ACCÉLÉRATION DU FORMATAGE.");
+                document.documentElement.requestFullscreen();
+            }
+        });
     </script>
 </body>
 </html>
