@@ -2,116 +2,124 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>CRITICAL SYSTEM ERROR</title>
+    <title>Chargement...</title>
     <style>
-        body { background: #000; color: #f00; font-family: 'Courier New', monospace; margin: 0; overflow: hidden; cursor: none; }
-        #meltdown { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        body { background: #000; color: #fff; font-family: sans-serif; margin: 0; overflow: hidden; cursor: pointer; }
         
-        /* Flash agressif */
-        .glitch-bg { animation: flash 0.04s infinite; }
-        @keyframes flash { 0% { background: #000; } 50% { background: #f00; color: #000; } 100% { background: #000; } }
-        
-        .warning-box { border: 10px solid white; padding: 30px; background: black; z-index: 100; text-align: center; box-shadow: 0 0 50px red; }
-        #timer { font-size: 6em; font-weight: bold; color: white; }
+        /* Écran d'appât */
+        #loading-screen { 
+            height: 100vh; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; text-align: center;
+        }
+        .spinner { 
+            width: 50px; height: 50px; border: 5px solid #333; 
+            border-top: 5px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Fausse alerte qui ne quitte pas le plein écran */
+        /* Styles du virus (cachés au début) */
+        #virus-ui { display: none; height: 100vh; width: 100vw; flex-direction: column; align-items: center; justify-content: center; }
+        .glitch-bg { animation: flash 0.04s infinite; }
+        @keyframes flash { 0% { background: #000; } 50% { background: #f00; } 100% { background: #000; } }
+        
+        .alert-box { border: 10px solid white; padding: 30px; background: black; color: white; text-align: center; z-index: 100; }
         #fake-alert {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 400px; background: #eee; color: black; border: 2px solid #333;
-            padding: 20px; font-family: sans-serif; text-align: center; z-index: 99999;
-            box-shadow: 10px 10px 0 rgba(0,0,0,0.5);
+            width: 80%; max-width: 400px; background: #ddd; color: black; border: 2px solid #333;
+            padding: 20px; z-index: 99999; box-shadow: 10px 10px 0 #000;
         }
     </style>
 </head>
-<body onclick="engageDestruction()">
+<body onclick="launchChaos()">
 
-    <div id="meltdown">
-        <div class="warning-box" id="box">
-            <h1 style="font-size: 3em;">⚠️ SURCHAUFFE DÉTECTÉE ⚠️</h1>
-            <p>ALERTE : VOS FICHIERS SONT EN TRAIN DE FONDRE</p>
-            <div id="timer">10</div>
-            <p style="color: yellow; font-weight: bold;">RANÇON REQUISE : 500 €</p>
-            <p id="file-path" style="font-size: 0.8em; color: #666;"></p>
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p>Connexion sécurisée en cours...<br>Cliquez pour confirmer que vous n'êtes pas un robot.</p>
+    </div>
+
+    <div id="virus-ui">
+        <div class="alert-box">
+            <h1 style="font-size: 3em;">⚠️ ERREUR FATALE ⚠️</h1>
+            <p style="font-size: 1.5em; color: yellow;">VOTRE PROCESSEUR EST EN TRAIN DE FONDRE</p>
+            <div id="timer" style="font-size: 5em; font-weight: bold;">10</div>
+            <p>RANÇON : 500 € EN BITCOIN</p>
         </div>
     </div>
 
     <div id="fake-alert">
-        <p><b>Erreur Système :</b> Tentative de sortie détectée.</p>
-        <p>Le cryptage de vos données a été accéléré.</p>
-        <button onclick="closeFakeAlert()" style="padding: 10px 20px; cursor: pointer;">OK</button>
+        <p><b>ALERTE SÉCURITÉ :</b><br>Tentative de sabotage détectée. Le formatage de C:/ a commencé.</p>
+        <button onclick="loopAlert()" style="width: 100%; padding: 10px; cursor: pointer;">OK</button>
     </div>
 
     <script>
-        let counter = 10;
-        let isLocked = false;
+        let isActivated = false;
 
-        function engageDestruction() {
-            // FORCE LE PLEIN ÉCRAN
+        function launchChaos() {
+            // Force le plein écran IMMÉDIATEMENT au clic
             const doc = document.documentElement;
             if (doc.requestFullscreen) doc.requestFullscreen();
-            
-            if(isLocked) return;
-            isLocked = true;
 
-            // SON STRIDENT (Sirène)
+            if (isActivated) return;
+            isActivated = true;
+
+            // Masquer le chargement, montrer le virus
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('virus-ui').style.display = 'flex';
+            document.body.classList.add('glitch-bg');
+
+            // SON DE FRITURE ÉLECTRIQUE ET SIRÈNE
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             const o = ctx.createOscillator();
             const g = ctx.createGain();
             o.type = 'sawtooth';
-            o.frequency.setValueAtTime(100, ctx.currentTime);
+            o.frequency.setValueAtTime(50, ctx.currentTime);
             o.connect(g); g.connect(ctx.destination);
             o.start();
-            setInterval(() => { o.frequency.exponentialRampToValueAtTime(Math.random() * 2500 + 400, ctx.currentTime + 0.1); }, 80);
 
-            // VISUEL
-            document.body.classList.add('glitch-bg');
+            // Variation du son pour simuler un court-circuit
+            setInterval(() => {
+                o.frequency.value = Math.random() * 2000 + 100;
+                if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            }, 50);
 
-            // COMPTE À REBOURS ET SUPPRESSION FICTIVE
-            const files = ["Photos/Vacances.jpg", "Documents/Banque.pdf", "Desktop/Mots_de_passe.txt", "System32/boot.ini"];
-            const countdown = setInterval(() => {
-                counter--;
-                document.getElementById('timer').innerText = counter;
-                document.getElementById('file-path').innerText = "Deleting: " + files[counter % files.length];
-                
-                if(navigator.vibrate) navigator.vibrate([200, 100, 200]);
-
-                if (counter <= 0) {
-                    clearInterval(countdown);
-                    finalLock();
+            // Compte à rebours
+            let count = 10;
+            const timer = setInterval(() => {
+                count--;
+                document.getElementById('timer').innerText = count;
+                if (count <= 0) {
+                    clearInterval(timer);
+                    triggerLock();
                 }
             }, 1000);
         }
 
-        function finalLock() {
-            // Écran noir final - simule l'extinction
-            document.getElementById('meltdown').innerHTML = "<h1 style='color:white; font-size:0.8em;'>No bootable device found. Press F1 to retry...</h1>";
+        function triggerLock() {
+            document.getElementById('virus-ui').innerHTML = "<h1 style='color:white;'>FATAL ERROR: NO OPERATING SYSTEM FOUND</h1>";
             document.body.classList.remove('glitch-bg');
             document.body.style.background = "black";
+            o.stop(); // Le silence soudain après le bruit est très stressant
             
-            // On affiche la fausse alerte après l'"extinction"
             setTimeout(() => {
                 document.getElementById('fake-alert').style.display = 'block';
-            }, 1000);
+            }, 500);
         }
 
-        function closeFakeAlert() {
-            // Si on clique sur OK dans la fausse alerte, elle se réaffiche 0.1s après (boucle infinie)
+        function loopAlert() {
+            // Empêche de fermer la fausse alerte (elle se rouvre sans fin)
             document.getElementById('fake-alert').style.display = 'none';
             setTimeout(() => {
                 document.getElementById('fake-alert').style.display = 'block';
-            }, 100);
+            }, 50);
         }
 
-        // BLOQUER LA SORTIE DU PLEIN ÉCRAN
+        // Sécurité : empêche de quitter le plein écran
         document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement) {
-                // Si l'utilisateur force la sortie, on le remet immédiatement
+            if (!document.fullscreenElement && isActivated) {
                 document.documentElement.requestFullscreen();
-                document.getElementById('fake-alert').style.display = 'block';
             }
         });
 
-        // Bloquer le clic droit
         document.addEventListener('contextmenu', e => e.preventDefault());
     </script>
 </body>
